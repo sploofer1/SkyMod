@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="icon.png" width="120" alt="SkyMod icon">
+
 # SkyMod
 
 **Свой цвет, фон и расписание в личном кабинете Skyeng / Skypro:<br>тема, canvas-анимация и собственный код прямо на странице сайта.**
