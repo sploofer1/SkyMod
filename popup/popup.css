@@ -1,17 +1,17 @@
 /* ============ Дизайн-токены (по присланному макету) ============ */
 :root {
-    --bg: #000000;
-    --bg-elevated: rgba(10, 10, 12, 0.85);
-    --bg-elevated-2: #18181b;
-    --text: #ffffff;
-    --text-muted: #a1a1aa;
-    --text-muted-2: #71717a;
-    --text-muted-3: #52525b;
-    --accent: #8a8f98;
-    --accent-light: #b0b4bb;
-    --accent-rgb: 138, 143, 152;
+    --bg: #151011;
+    --bg-elevated: rgba(33, 26, 29, 0.85);
+    --bg-elevated-2: #211a1d;
+    --text: #f7f1e8;
+    --text-muted: #b8aaa6;
+    --text-muted-2: #8a7a75;
+    --text-muted-3: #62524e;
+    --accent: #a312f3;
+    --accent-light: #bb79f7;
+    --accent-rgb: 163, 18, 243;
     --accent-soft: rgba(var(--accent-rgb), 0.12);
-    --border: rgba(255, 255, 255, 0.07);
+    --border: rgba(247, 241, 232, 0.08);
     --radius-lg: 16px;
     --radius-md: 12px;
     --radius-pill: 999px;
@@ -309,7 +309,7 @@ input[type="range"] {
 .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
 .switch-track {
     position: absolute; inset: 0;
-    background-color: #27272a;
+    background-color: #33262b;
     border-radius: 20px;
     cursor: pointer;
     transition: background-color .3s ease, box-shadow .3s ease;
@@ -711,7 +711,7 @@ html.ui-animated .tab-btn.active { background-size: 200% 200%; animation: skymod
 /* Приветствие в первой вкладке */
 .welcome-card {
     display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; margin-bottom: 12px;
-    background: rgba(var(--accent-rgb, 138, 143, 152), 0.1); border: 1px solid var(--accent); border-radius: var(--radius-md);
+    background: rgba(var(--accent-rgb, 163, 18, 243), 0.1); border: 1px solid var(--accent); border-radius: var(--radius-md);
     font-size: 12px; line-height: 1.5; color: var(--text-muted);
 }
 .welcome-card b { color: var(--text); }

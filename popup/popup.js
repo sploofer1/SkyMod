@@ -50,6 +50,13 @@ function defaultColorGradient(hex) {
     };
 }
 
+function defaultModGradient() {
+    return {
+        mode: 'gradient', solid: '#a312f3', gradientType: 'linear', angle: 135,
+        stops: [{ color: '#a312f3', pos: 0 }, { color: '#f94919', pos: 100 }], custom: '',
+    };
+}
+
 function normalizeColorValue(raw, fallbackHex) {
     if (raw && typeof raw === 'object') {
         return {
@@ -352,15 +359,15 @@ const TABS = [
                 hint: 'Chrome не даёт окну расширения быть больше 800 x 600, максимальный вариант почти упирается в этот предел.',
             },
             {
-                key: 'modColor', type: 'color-gradient', label: 'Цвет "Mod" в шапке', default: defaultColorGradient('#8a8f98'),
+                key: 'modColor', type: 'color-gradient', label: 'Цвет "Mod" в шапке', default: defaultModGradient(),
                 hint: 'Красит только слово "Mod" в заголовке попапа — отдельно от пульсов и остального интерфейса.',
             },
             {
-                key: 'pulseColor', type: 'color-gradient', label: 'Цвет пульсов', default: defaultColorGradient('#8a8f98'),
+                key: 'pulseColor', type: 'color-gradient', label: 'Цвет пульсов', default: defaultColorGradient('#f94919'),
                 hint: 'Красит анимированные импульсы на дорожках платы — независимо от цвета "Mod".',
             },
             {
-                key: 'popupUiColor', type: 'color-gradient', label: 'Цвет интерфейса попапа', default: defaultColorGradient('#8a8f98'),
+                key: 'popupUiColor', type: 'color-gradient', label: 'Цвет интерфейса попапа', default: defaultColorGradient('#a312f3'),
                 hint: 'Красит всё остальное: вкладки, переключатели, рамку попапа, номер версии и т.д.',
             },
             {
@@ -467,9 +474,9 @@ function hexToRgbTriplet(hex) {
 // Раньше был один общий popupAccentColor — теперь каждый красится отдельно
 // (см. миграцию в loadSettings ниже, для тех, у кого уже стояло расширение).
 function applyPopupTheme(values) {
-    const uiValue = normalizeColorValue(values.popupUiColor, '#8a8f98');
-    const modValue = normalizeColorValue(values.modColor, '#8a8f98');
-    const pulseValue = normalizeColorValue(values.pulseColor, '#8a8f98');
+    const uiValue = normalizeColorValue(values.popupUiColor, '#a312f3');
+    const modValue = normalizeColorValue(values.modColor, '#a312f3');
+    const pulseValue = normalizeColorValue(values.pulseColor, '#f94919');
     const root = document.documentElement.style;
 
     // Остальной интерфейс (вкладки, переключатели, рамка, версия) — набор
@@ -2024,9 +2031,9 @@ window.addEventListener('message', (e) => {
 
 let lastSentBuilderPayloadKey = null;
 function sendBuilderCode(values) {
-    const uiValue = normalizeColorValue(values.popupUiColor, '#8a8f98');
-    const modValue = normalizeColorValue(values.modColor, '#8a8f98');
-    const pulseValue = normalizeColorValue(values.pulseColor, '#8a8f98');
+    const uiValue = normalizeColorValue(values.popupUiColor, '#a312f3');
+    const modValue = normalizeColorValue(values.modColor, '#a312f3');
+    const pulseValue = normalizeColorValue(values.pulseColor, '#f94919');
     const payload = {
         html: values.builderHtml || '', css: values.builderCss || '', js: values.builderJs || '',
         // Текущая палитра попапа — доступна пользовательскому коду как
@@ -2385,11 +2392,11 @@ let pcbEnabled = true; // управляется настройкой "Эффе�
 // Цвета canvas-эффекта — раньше были жёстко зашиты прямо в отрисовку,
 // теперь пересчитываются от акцентного цвета попапа (см. applyPopupTheme
 // выше), чтобы весь UI, включая сам эффект, перекрашивался согласованно.
-let pcbAccentValue = { mode: 'solid', solid: '#8a8f98' };
-let pcbTraceStroke = 'rgba(138, 143, 152, 0.45)';
-let pcbTraceShadow = '#6b7078';
-let pcbNodeFill = '#8a8f98';
-let pcbNodeShadow = '#b0b4bb';
+let pcbAccentValue = { mode: 'solid', solid: '#f94919' };
+let pcbTraceStroke = 'rgba(249, 73, 25, 0.45)';
+let pcbTraceShadow = '#c73a14';
+let pcbNodeFill = '#f94919';
+let pcbNodeShadow = '#ff8959';
 
 // Принимает полный объект цвет-или-градиент попапа (см. блок выше). Для
 // solid-режима считаем плоские цвета один раз, как раньше. Для
