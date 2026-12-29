@@ -39,3 +39,8 @@ temp/
 # ---------- Личное (не коммитить) ----------
 docs/screenshots/private/
 skymod-settings*.json
+
+# ---------- Tests ----------
+test-results/
+playwright-report/
+.superpowers/
