@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkyMod — Конструктор</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -9,7 +10,11 @@
 </head>
 <body>
     <header class="topbar">
-        <div class="brand"><span class="brand-sky">Sky</span><span class="brand-mod">Mod</span><span class="brand-sep">·</span>Конструктор</div>
+        <div class="brand">
+            <span class="brand-mark"><span class="brand-sky">Sky</span><span class="brand-mod">Mod</span></span>
+            <span class="brand-sep">/</span>
+            <span class="brand-page">Конструктор</span>
+        </div>
         <div class="topbar-right">
             <span class="save-status" id="save-status" aria-live="polite">Сохранено</span>
             <button type="button" class="tour-btn" id="tour-btn" title="Пройти быстрое обучение по конструктору">Обучение</button>
@@ -18,17 +23,26 @@
     </header>
 
     <div class="mode-bar">
-        <div class="mode-switch">
-            <button type="button" class="mode-btn" data-mode="popup"><span class="mode-title">Попап</span><span class="mode-sub">окно расширения</span></button>
-            <button type="button" class="mode-btn" data-mode="site"><span class="mode-title">Сайт</span><span class="mode-sub">avatar.skyeng.ru</span></button>
+        <div class="mode-switch" role="tablist" aria-label="Режим конструктора">
+            <button type="button" class="mode-btn" data-mode="popup" role="tab"><span class="mode-icon">▣</span><span class="mode-text"><span class="mode-title">Попап</span><span class="mode-sub">окно расширения</span></span></button>
+            <button type="button" class="mode-btn" data-mode="site" role="tab"><span class="mode-icon">◈</span><span class="mode-text"><span class="mode-title">Сайт</span><span class="mode-sub">avatar.skyeng.ru</span></span></button>
         </div>
         <p class="mode-hint" id="mode-hint"></p>
     </div>
 
     <div class="status-bar" id="status-bar" aria-live="polite"></div>
 
-        <div class="layout" id="layout">
+    <div class="layout" id="layout">
         <aside class="sidebar">
+            <section class="side-block side-start">
+                <h2>С чего начать</h2>
+                <ol class="start-steps">
+                    <li>Вставьте готовый пример или свой код.</li>
+                    <li>Включите режим в строке состояния сверху.</li>
+                    <li>Смотрите результат в предпросмотре.</li>
+                </ol>
+            </section>
+
             <section class="side-block" data-scope="popup">
                 <h2>Пресеты конструктора</h2>
                 <div class="preset-list" id="preset-list"></div>
@@ -37,7 +51,7 @@
 
             <section class="side-block" data-scope="popup">
                 <h2>Применение</h2>
-                <div class="side-row">
+                <div class="side-row side-row-toggle">
                     <span>Включить конструктор</span>
                     <label class="switch"><input type="checkbox" id="opt-enabled"><span class="switch-track"></span></label>
                 </div>
@@ -65,8 +79,10 @@
 
             <section class="side-block" data-scope="popup">
                 <h2>Файл конструктора</h2>
-                <button type="button" class="side-btn" id="file-export">Экспорт в файл</button>
-                <button type="button" class="side-btn" id="file-import">Импорт из файла</button>
+                <div class="side-btn-row">
+                    <button type="button" class="side-btn" id="file-export">Экспорт в файл</button>
+                    <button type="button" class="side-btn" id="file-import">Импорт из файла</button>
+                </div>
                 <input type="file" id="file-import-input" accept="application/json" hidden>
                 <span class="side-hint">Только код и настройки попап-конструктора (HTML/CSS/JS, слой, область, глобальный CSS). Для фона сайта — используйте "Все настройки SkyMod" ниже.</span>
             </section>
@@ -80,7 +96,7 @@
 
             <section class="side-block" data-scope="site" hidden>
                 <h2>Применение на сайте</h2>
-                <div class="side-row">
+                <div class="side-row side-row-toggle">
                     <span>Включить на сайте</span>
                     <label class="switch"><input type="checkbox" id="site-opt-enabled"><span class="switch-track"></span></label>
                 </div>
@@ -101,41 +117,53 @@
 
             <section class="side-block">
                 <h2>Все настройки SkyMod</h2>
-                <button type="button" class="side-btn" id="all-export">Экспорт всех настроек</button>
-                <button type="button" class="side-btn" id="all-import">Импорт всех настроек</button>
+                <div class="side-btn-row">
+                    <button type="button" class="side-btn" id="all-export">Экспорт всех настроек</button>
+                    <button type="button" class="side-btn" id="all-import">Импорт всех настроек</button>
+                </div>
                 <input type="file" id="all-import-input" accept="application/json" hidden>
                 <span class="side-hint">Тема, карточки, задания, попап и оба конструктора (попап + сайт) разом.</span>
             </section>
         </aside>
 
         <main class="main">
-            <section class="block" data-scope="popup">
-                <div class="block-head"><h2>Песочница попапа</h2></div>
+            <section class="block code-block" data-scope="popup">
+                <div class="block-head">
+                    <div class="block-title">
+                        <h2>Песочница попапа</h2>
+                        <span class="block-head-hint">HTML, CSS и JS вашего фона или оверлея</span>
+                    </div>
+                    <button type="button" class="ghost-btn" id="clear-popup-code">Очистить код</button>
+                </div>
                 <div class="editors">
                     <div class="editor-row-top">
-                        <div class="editor-col">
-                            <label for="code-html">HTML</label>
+                        <div class="editor-col editor-card">
+                            <div class="editor-head"><label for="code-html">HTML</label></div>
                             <textarea id="code-html" class="code-area" spellcheck="false" placeholder="&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;"></textarea>
                         </div>
-                        <div class="editor-col">
-                            <label for="code-css">CSS</label>
+                        <div class="editor-col editor-card">
+                            <div class="editor-head"><label for="code-css">CSS</label></div>
                             <textarea id="code-css" class="code-area" spellcheck="false" placeholder="#c { width: 100%; height: 100%; }"></textarea>
                         </div>
                     </div>
-                    <div class="editor-col">
-                        <label for="code-js">JS</label>
+                    <div class="editor-col editor-card">
+                        <div class="editor-head"><label for="code-js">JS</label><span class="editor-tip">Ctrl/Cmd+Enter — применить</span></div>
                         <textarea id="code-js" class="code-area code-area-tall" spellcheck="false" placeholder="// root, canvas, storage, theme — см. документацию"></textarea>
                     </div>
                 </div>
                 <div class="examples-row">
+                    <span class="examples-label">Готовый пример</span>
                     <select id="example-select"></select>
-                    <button type="button" class="side-btn" id="example-btn">Вставить пример</button>
+                    <button type="button" class="side-btn primary" id="example-btn">Вставить пример</button>
                 </div>
             </section>
 
-            <section class="block" data-scope="popup">
+            <section class="block code-block" data-scope="popup">
                 <div class="block-head">
-                    <h2>Глобальный CSS <span class="block-head-hint">— не песочница, применяется напрямую к реальному интерфейсу попапа</span></h2>
+                    <div class="block-title">
+                        <h2>Глобальный CSS</h2>
+                        <span class="block-head-hint">Не песочница — применяется напрямую к реальному интерфейсу попапа</span>
+                    </div>
                     <label class="switch"><input type="checkbox" id="opt-global-enabled"><span class="switch-track"></span></label>
                 </div>
                 <textarea id="code-global-css" class="code-area" spellcheck="false" placeholder=".tab-content.slide-from-right { animation: my-slide .4s ease; }"></textarea>
@@ -143,7 +171,7 @@
 
             <div class="apply-row" data-scope="popup">
                 <button type="button" class="primary-btn" id="apply-btn">▶ Применить</button>
-                <span class="apply-hint">Предпросмотр справа обновляется сам, вскоре после того как вы перестанете печатать — либо сразу по этой кнопке или Ctrl/Cmd+Enter в любом поле кода. Tab/Shift+Tab там же — отступы, не переход к следующему полю.</span>
+                <span class="apply-hint">Предпросмотр справа обновляется сам, вскоре после того как вы перестанете печатать — либо сразу по этой кнопке, Ctrl/Cmd+Enter или Ctrl/Cmd+S. Tab/Shift+Tab в полях кода — отступы.</span>
             </div>
 
             <section class="debug-grid" data-scope="popup">
@@ -158,7 +186,12 @@
             </section>
 
             <section class="block" data-scope="site" hidden id="parts-block">
-                <div class="block-head"><h2>Части интерфейса сайта <span class="block-head-hint">— свой CSS для отдельных элементов настоящего сайта</span></h2></div>
+                <div class="block-head">
+                    <div class="block-title">
+                        <h2>Части интерфейса сайта</h2>
+                        <span class="block-head-hint">Свой CSS для отдельных элементов настоящего сайта</span>
+                    </div>
+                </div>
                 <ol class="steps">
                     <li><b>Выберите часть</b><span>сверьтесь со скриншотом</span></li>
                     <li><b>Скопируйте промпт</b><span>и вставьте его в ИИ-чат</span></li>
@@ -206,8 +239,14 @@
                 </div>
             </section>
 
-            <section class="block" data-scope="site" hidden>
-                <div class="block-head"><h2>Песочница фона сайта</h2></div>
+            <section class="block code-block" data-scope="site" hidden>
+                <div class="block-head">
+                    <div class="block-title">
+                        <h2>Песочница фона сайта</h2>
+                        <span class="block-head-hint">Та же песочница, что работает на сайте, без интерфейса вокруг</span>
+                    </div>
+                    <button type="button" class="ghost-btn" id="clear-site-code">Очистить код</button>
+                </div>
                 <p class="side-hint">
                     Сам сайт нельзя встроить сюда для полноценного предпросмотра
                     "как в реальности" (чужой домен не пускает себя в чужой iframe) — ниже
@@ -220,21 +259,22 @@
                 </div>
                 <div class="editors">
                     <div class="editor-row-top">
-                        <div class="editor-col">
-                            <label for="site-code-html">HTML</label>
+                        <div class="editor-col editor-card">
+                            <div class="editor-head"><label for="site-code-html">HTML</label></div>
                             <textarea id="site-code-html" class="code-area" spellcheck="false" placeholder="&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;"></textarea>
                         </div>
-                        <div class="editor-col">
-                            <label for="site-code-css">CSS</label>
+                        <div class="editor-col editor-card">
+                            <div class="editor-head"><label for="site-code-css">CSS</label></div>
                             <textarea id="site-code-css" class="code-area" spellcheck="false" placeholder="#c { width: 100%; height: 100%; }"></textarea>
                         </div>
                     </div>
-                    <div class="editor-col">
-                        <label for="site-code-js">JS</label>
+                    <div class="editor-col editor-card">
+                        <div class="editor-head"><label for="site-code-js">JS</label><span class="editor-tip">Ctrl/Cmd+Enter — применить</span></div>
                         <textarea id="site-code-js" class="code-area code-area-tall" spellcheck="false" placeholder="// root, canvas, storage, theme (theme.accent фиксированный), schedule — см. документацию"></textarea>
                     </div>
                 </div>
                 <div class="examples-row">
+                    <span class="examples-label">Готовый пример</span>
                     <select id="site-example-select"></select>
                     <button type="button" class="side-btn" id="site-example-btn">Вставить пример</button>
                     <button type="button" class="side-btn primary" id="site-copy-prompt">Скопировать промпт для ИИ</button>
@@ -244,7 +284,7 @@
 
             <div class="apply-row" data-scope="site" hidden>
                 <button type="button" class="primary-btn" id="site-apply-btn">▶ Применить</button>
-                <span class="apply-hint">Тоже сохраняется и перезапускается на debounce (или сразу по Ctrl/Cmd+Enter) — можно просто печатать, Tab там вставляет отступ.</span>
+                <span class="apply-hint">Тоже сохраняется и перезапускается на debounce (или сразу по Ctrl/Cmd+Enter / Ctrl/Cmd+S) — можно просто печатать, Tab там вставляет отступ.</span>
             </div>
 
             <section class="debug-grid" data-scope="site" hidden>
@@ -260,9 +300,15 @@
         </main>
 
         <aside class="preview-col" data-scope="popup">
-            <div class="block-head">
-                <h2>Предпросмотр</h2>
-                <button type="button" class="side-btn small" id="preview-toggle">Скрыть</button>
+            <div class="preview-head">
+                <div class="block-title">
+                    <h2>Предпросмотр</h2>
+                    <span class="preview-meta" id="preview-size-label">Попап</span>
+                </div>
+                <div class="preview-actions">
+                    <button type="button" class="ghost-btn" id="preview-refresh" title="Перезагрузить предпросмотр">↻</button>
+                    <button type="button" class="side-btn small" id="preview-toggle">Скрыть</button>
+                </div>
             </div>
             <p class="side-hint">Настоящий попап, вживую — с вашим кодом поверх/под интерфейсом.</p>
             <div class="preview-wrap" id="preview-wrap">

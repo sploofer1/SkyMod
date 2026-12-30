@@ -303,9 +303,9 @@ function getSiteFrame() { return document.getElementById('site-builder-frame'); 
 
 function computeTheme() {
     return {
-        accent: colorValueRepresentative(normalizeColorValue(currentValues.popupUiColor, '#8a8f98')),
-        mod: colorValueRepresentative(normalizeColorValue(currentValues.modColor, '#8a8f98')),
-        pulse: colorValueRepresentative(normalizeColorValue(currentValues.pulseColor, '#8a8f98')),
+        accent: colorValueRepresentative(normalizeColorValue(currentValues.popupUiColor, '#a312f3')),
+        mod: colorValueRepresentative(normalizeColorValue(currentValues.modColor, '#a312f3')),
+        pulse: colorValueRepresentative(normalizeColorValue(currentValues.pulseColor, '#f94919')),
     };
 }
 function computeSiteTheme() {
@@ -320,6 +320,8 @@ function applyPreviewSize() {
     const [w, h] = PREVIEW_SIZES[currentValues.popupSize] || PREVIEW_SIZES.large;
     document.documentElement.style.setProperty('--preview-w', w + 'px');
     document.documentElement.style.setProperty('--preview-h', h + 'px');
+    const sizeLabel = $('#preview-size-label');
+    if (sizeLabel) sizeLabel.textContent = 'Попап · ' + w + '×' + h;
     const frame = document.getElementById('preview-frame');
     // Сам iframe читает размер из localStorage (общий origin), поэтому подталкиваем его.
     try { localStorage.setItem('skymodPopupSize', ['compact', 'large', 'xl'].includes(currentValues.popupSize) ? currentValues.popupSize : 'large'); } catch (e) { /* не критично */ }
@@ -1209,6 +1211,37 @@ function wireEvents() {
         const wrap = $('#preview-wrap');
         const hidden = wrap.classList.toggle('hidden');
         $('#preview-toggle').textContent = hidden ? 'Показать' : 'Скрыть';
+    });
+
+    $('#preview-refresh').addEventListener('click', () => {
+        const frame = $('#preview-frame');
+        if (frame) frame.src = frame.src;
+    });
+
+    $('#clear-popup-code').addEventListener('click', () => {
+        if (!confirm('Очистить HTML, CSS и JS песочницы попапа?')) return;
+        ['#code-html', '#code-css', '#code-js'].forEach(sel => { $(sel).value = ''; });
+        saveAndRun();
+    });
+
+    $('#clear-site-code').addEventListener('click', () => {
+        if (!confirm('Очистить HTML, CSS и JS фона сайта?')) return;
+        ['#site-code-html', '#site-code-css', '#site-code-js'].forEach(sel => { $(sel).value = ''; });
+        saveAndRunSite();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
+        e.preventDefault();
+        debouncedSaveAndRun.cancel();
+        debouncedSaveGlobalCss.cancel();
+        debouncedSaveAndRunSite.cancel();
+        const siteMode = $('#layout').classList.contains('mode-site');
+        if (siteMode) saveAndRunSite();
+        else {
+            saveAndRun();
+            saveKey('builderGlobalCss', $('#code-global-css').value);
+        }
     });
 
     $('#all-export').addEventListener('click', exportAllSettings);
