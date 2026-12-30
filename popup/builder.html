@@ -34,15 +34,6 @@
 
     <div class="layout" id="layout">
         <aside class="sidebar">
-            <section class="side-block side-start">
-                <h2>С чего начать</h2>
-                <ol class="start-steps">
-                    <li>Вставьте готовый пример или свой код.</li>
-                    <li>Включите режим в строке состояния сверху.</li>
-                    <li>Смотрите результат в предпросмотре.</li>
-                </ol>
-            </section>
-
             <section class="side-block" data-scope="popup">
                 <h2>Пресеты конструктора</h2>
                 <div class="preset-list" id="preset-list"></div>
@@ -84,14 +75,14 @@
                     <button type="button" class="side-btn" id="file-import">Импорт из файла</button>
                 </div>
                 <input type="file" id="file-import-input" accept="application/json" hidden>
-                <span class="side-hint">Только код и настройки попап-конструктора (HTML/CSS/JS, слой, область, глобальный CSS). Для фона сайта — используйте "Все настройки SkyMod" ниже.</span>
+                <details class="side-details"><summary>Что входит</summary><span class="side-hint">Только код и настройки попап-конструктора (HTML/CSS/JS, слой, область, глобальный CSS). Для фона сайта — используйте "Все настройки SkyMod" ниже.</span></details>
             </section>
 
             <section class="side-block" data-scope="site" hidden>
                 <h2>Пресеты сайта</h2>
                 <div class="preset-list" id="site-preset-list"></div>
                 <button type="button" class="side-btn" id="site-preset-save">+ Сохранить текущее</button>
-                <span class="side-hint">В пресет входят фон сайта (HTML/CSS/JS, слой, курсор) и CSS частей интерфейса.</span>
+                <details class="side-details"><summary>Что входит</summary><span class="side-hint">В пресет входят фон сайта (HTML/CSS/JS, слой, курсор) и CSS частей интерфейса.</span></details>
             </section>
 
             <section class="side-block" data-scope="site" hidden>
@@ -112,7 +103,7 @@
                     <label class="switch"><input type="checkbox" id="site-opt-interactive"><span class="switch-track"></span></label>
                 </div>
                 <details class="side-details"><summary>Подробнее</summary><span class="side-hint">Фон получает движения и нажатия мыши (mousemove, mousedown, mouseup, click, mouseleave) в своём коде — при любом слое, в том числе под интерфейсом. Сам сайт при этом работает как обычно: клики до него доходят. Кнопки и поля внутри самого фона при этом не кликаются — фон только следит за курсором.</span></details>
-                <span class="side-hint">Работает на настоящей вкладке avatar.skyeng.ru, пока она открыта — не только пока открыт попап. Применяется сразу на всех открытых вкладках сайта.</span>
+                <details class="side-details"><summary>Где работает</summary><span class="side-hint">Работает на настоящей вкладке avatar.skyeng.ru, пока она открыта — не только пока открыт попап. Применяется сразу на всех открытых вкладках сайта.</span></details>
             </section>
 
             <section class="side-block">
@@ -122,7 +113,7 @@
                     <button type="button" class="side-btn" id="all-import">Импорт всех настроек</button>
                 </div>
                 <input type="file" id="all-import-input" accept="application/json" hidden>
-                <span class="side-hint">Тема, карточки, задания, попап и оба конструктора (попап + сайт) разом.</span>
+                <details class="side-details"><summary>Что входит</summary><span class="side-hint">Тема, карточки, задания, попап и оба конструктора (попап + сайт) разом.</span></details>
             </section>
         </aside>
 
@@ -131,7 +122,7 @@
                 <div class="block-head">
                     <div class="block-title">
                         <h2>Песочница попапа</h2>
-                        <span class="block-head-hint">HTML, CSS и JS вашего фона или оверлея</span>
+                        <span class="block-head-hint">Фон и оверлей</span>
                     </div>
                     <button type="button" class="ghost-btn" id="clear-popup-code">Очистить код</button>
                 </div>
@@ -162,7 +153,7 @@
                 <div class="block-head">
                     <div class="block-title">
                         <h2>Глобальный CSS</h2>
-                        <span class="block-head-hint">Не песочница — применяется напрямую к реальному интерфейсу попапа</span>
+                        <span class="block-head-hint">Применяется к попапу</span>
                     </div>
                     <label class="switch"><input type="checkbox" id="opt-global-enabled"><span class="switch-track"></span></label>
                 </div>
@@ -171,33 +162,38 @@
 
             <div class="apply-row" data-scope="popup">
                 <button type="button" class="primary-btn" id="apply-btn">▶ Применить</button>
-                <span class="apply-hint">Предпросмотр справа обновляется сам, вскоре после того как вы перестанете печатать — либо сразу по этой кнопке, Ctrl/Cmd+Enter или Ctrl/Cmd+S. Tab/Shift+Tab в полях кода — отступы.</span>
+                <span class="apply-hint">Автосохранение · Ctrl/Cmd+Enter — применить</span>
             </div>
 
-            <section class="debug-grid" data-scope="popup">
-                <div class="block">
-                    <div class="block-head"><h2>Отладчик</h2></div>
-                    <div class="error-list" id="error-list"></div>
-                </div>
-                <div class="block">
-                    <div class="block-head"><h2>Консоль</h2></div>
-                    <div class="log-panel" id="log-panel"></div>
-                </div>
-            </section>
+            <details class="debug-details" data-scope="popup">
+                <summary>Отладчик и консоль</summary>
+                <section class="debug-grid">
+                    <div class="block">
+                        <div class="block-head"><h2>Отладчик</h2></div>
+                        <div class="error-list" id="error-list"></div>
+                    </div>
+                    <div class="block">
+                        <div class="block-head"><h2>Консоль</h2></div>
+                        <div class="log-panel" id="log-panel"></div>
+                    </div>
+                </section>
+            </details>
 
             <section class="block" data-scope="site" hidden id="parts-block">
                 <div class="block-head">
                     <div class="block-title">
                         <h2>Части интерфейса сайта</h2>
-                        <span class="block-head-hint">Свой CSS для отдельных элементов настоящего сайта</span>
+                        <span class="block-head-hint">CSS отдельных элементов сайта</span>
                     </div>
                 </div>
+                <details class="steps-details"><summary>Как это работает — 4 шага</summary>
                 <ol class="steps">
                     <li><b>Выберите часть</b><span>сверьтесь со скриншотом</span></li>
                     <li><b>Скопируйте промпт</b><span>и вставьте его в ИИ-чат</span></li>
                     <li><b>Опишите, что хотите</b><span>например: «лазер — сделай розовым»</span></li>
                     <li><b>Вставьте CSS из ответа</b><span>он сразу применится на сайте</span></li>
                 </ol>
+                </details>
                 <div class="parts-grid">
                     <div class="parts-col">
                         <select id="part-select"></select>
@@ -243,17 +239,11 @@
                 <div class="block-head">
                     <div class="block-title">
                         <h2>Песочница фона сайта</h2>
-                        <span class="block-head-hint">Та же песочница, что работает на сайте, без интерфейса вокруг</span>
+                        <span class="block-head-hint">Предпросмотр без интерфейса сайта</span>
                     </div>
                     <button type="button" class="ghost-btn" id="clear-site-code">Очистить код</button>
                 </div>
-                <p class="side-hint">
-                    Сам сайт нельзя встроить сюда для полноценного предпросмотра
-                    "как в реальности" (чужой домен не пускает себя в чужой iframe) — ниже
-                    честный предпросмотр: та же песочница, тот же код, без интерфейса сайта
-                    вокруг. Чтобы увидеть эффект в реальном интерфейсе — держите вкладку
-                    сайта открытой рядом.
-                </p>
+                <details class="side-details"><summary>Почему здесь нет самого сайта?</summary><p class="side-hint">Сам сайт нельзя встроить сюда для полноценного предпросмотра "как в реальности" (чужой домен не пускает себя в чужой iframe) — ниже честный предпросмотр: та же песочница, тот же код, без интерфейса сайта вокруг. Чтобы увидеть эффект в реальном интерфейсе — держите вкладку сайта открытой рядом.</p></details>
                 <div class="preview-wrap site-preview-wrap" id="site-preview-wrap">
                     <iframe id="site-builder-frame" src="sandbox.html" title="Предпросмотр фона сайта"></iframe>
                 </div>
@@ -284,19 +274,22 @@
 
             <div class="apply-row" data-scope="site" hidden>
                 <button type="button" class="primary-btn" id="site-apply-btn">▶ Применить</button>
-                <span class="apply-hint">Тоже сохраняется и перезапускается на debounce (или сразу по Ctrl/Cmd+Enter / Ctrl/Cmd+S) — можно просто печатать, Tab там вставляет отступ.</span>
+                <span class="apply-hint">Автосохранение · Ctrl/Cmd+Enter — применить</span>
             </div>
 
-            <section class="debug-grid" data-scope="site" hidden>
-                <div class="block">
-                    <div class="block-head"><h2>Отладчик (сайт)</h2></div>
-                    <div class="error-list" id="site-error-list"></div>
-                </div>
-                <div class="block">
-                    <div class="block-head"><h2>Консоль (сайт)</h2></div>
-                    <div class="log-panel" id="site-log-panel"></div>
-                </div>
-            </section>
+            <details class="debug-details" data-scope="site" hidden>
+                <summary>Отладчик и консоль</summary>
+                <section class="debug-grid">
+                    <div class="block">
+                        <div class="block-head"><h2>Отладчик (сайт)</h2></div>
+                        <div class="error-list" id="site-error-list"></div>
+                    </div>
+                    <div class="block">
+                        <div class="block-head"><h2>Консоль (сайт)</h2></div>
+                        <div class="log-panel" id="site-log-panel"></div>
+                    </div>
+                </section>
+            </details>
         </main>
 
         <aside class="preview-col" data-scope="popup">
@@ -310,7 +303,7 @@
                     <button type="button" class="side-btn small" id="preview-toggle">Скрыть</button>
                 </div>
             </div>
-            <p class="side-hint">Настоящий попап, вживую — с вашим кодом поверх/под интерфейсом.</p>
+            <p class="side-hint">Живой попап с вашим кодом.</p>
             <div class="preview-wrap" id="preview-wrap">
                 <iframe id="preview-frame" src="popup.html?builderPreview=1" title="Предпросмотр попапа"></iframe>
             </div>

@@ -809,3 +809,26 @@ select:focus { border-color: var(--accent); }
     .brand-sep, .brand-page { display: none; }
     .topbar-link { font-size: 12px; }
 }
+
+.steps-details, .debug-details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: rgba(33, 26, 29, 0.5);
+    padding: 10px 14px;
+}
+.steps-details { margin: 0 0 14px; }
+.steps-details > summary, .debug-details > summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    list-style: none;
+    user-select: none;
+}
+.steps-details > summary::-webkit-details-marker, .debug-details > summary::-webkit-details-marker { display: none; }
+.steps-details > summary::before, .debug-details > summary::before { content: '▸ '; color: var(--accent-light); }
+.steps-details[open] > summary::before, .debug-details[open] > summary::before { content: '▾ '; }
+.steps-details > summary:hover, .debug-details > summary:hover { color: var(--text); }
+.steps-details[open] > summary { margin-bottom: 10px; }
+.debug-details[open] > summary { margin-bottom: 12px; }
+.debug-details .debug-grid { grid-template-columns: 1fr 1fr; }

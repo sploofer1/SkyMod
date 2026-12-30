@@ -512,6 +512,8 @@ function createDebugPanel(errorListId, logPanelId, jsTextareaId, limit) {
         }
 
         list.appendChild(el);
+        const panel = list.closest('details');
+        if (panel) panel.open = true;
         entries.set(key, { el, count: 1, countEl });
     }
 
