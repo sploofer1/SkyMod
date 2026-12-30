@@ -247,10 +247,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 // Тестовое сообщение и приветствие из попапа. Только от страниц самого расширения:
-// у content-скриптов на сайте sender.tab заполнен, их отбрасываем.
+// у content-скриптов на сайте sender.url — адрес сайта, а не расширения.
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!msg || msg.type !== 'skymod-tg-send') return;
-    if (sender.id !== chrome.runtime.id || sender.tab) return;
+    if (sender.id !== chrome.runtime.id || !sender.url || !sender.url.startsWith(chrome.runtime.getURL(''))) return;
     (async () => {
         const { tgBotToken, tgChatId } = await chrome.storage.local.get(['tgBotToken', 'tgChatId']);
         if (!tgBotToken || !tgChatId) { sendResponse({ ok: false, error: 'бот не привязан' }); return; }

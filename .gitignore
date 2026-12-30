@@ -44,3 +44,6 @@ skymod-settings*.json
 test-results/
 playwright-report/
 .superpowers/
+
+# Chromium unpacked extension cache
+_metadata/
