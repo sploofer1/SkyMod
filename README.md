@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand-banner.svg" width="760" alt="SkyMod — конструктор, тема и расписание для Skyeng / Skypro">
+<img src="docs/brand-banner.gif" width="100%" alt="SkyMod — конструктор, тема и расписание для Skyeng / Skypro">
 
 <br>
 
