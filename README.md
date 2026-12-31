@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/brand-banner.gif" width="100%" alt="SkyMod — конструктор, тема и расписание для Skyeng / Skypro">
+<img src="icon.png" width="120" alt="SkyMod icon">
 
-<br>
+# SkyMod
 
 **Свой цвет, фон и расписание в личном кабинете Skyeng / Skypro:<br>тема, canvas-анимация и собственный код прямо на странице сайта.**
 
