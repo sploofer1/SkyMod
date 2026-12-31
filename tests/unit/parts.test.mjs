@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadScript, evalIn } from './helpers/load-script.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadScript, evalIn, repoRoot } from './helpers/load-script.mjs';
 
 const ctx = loadScript('popup/parts.js');
 const get = (expr) => JSON.parse(JSON.stringify(evalIn(ctx, expr)));
@@ -10,7 +12,17 @@ test('parts registry has unique ids and expected core parts', () => {
   const parts = get('SKYMOD_PARTS');
   const ids = parts.map(p => p.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(ids, ['now-line', 'schedule-card', 'custom-block', 'schedule-popup']);
+  assert.deepEqual(ids, [
+    'now-line',
+    'schedule-card',
+    'custom-block',
+    'schedule-header',
+    'day-headers',
+    'time-grid',
+    'schedule-lunch',
+    'top-navigation',
+    'schedule-popup',
+  ]);
   for (const p of parts) {
     assert.ok(p.name, p.id);
     assert.ok(Array.isArray(p.aliases) && p.aliases.length, p.id);
@@ -18,6 +30,26 @@ test('parts registry has unique ids and expected core parts', () => {
     assert.ok(Array.isArray(p.settings), p.id);
     assert.ok(Array.isArray(p.notes), p.id);
   }
+});
+
+test('every preview image referenced by a part exists', () => {
+  const parts = get('SKYMOD_PARTS');
+  for (const p of parts) {
+    if (!p.image) continue;
+    assert.ok(fs.existsSync(path.join(repoRoot, 'popup', p.image)), `missing ${p.image} for ${p.id}`);
+  }
+});
+
+test('current site parts expose their key selectors', () => {
+  const parts = get('SKYMOD_PARTS');
+  const selectors = id => parts.find(p => p.id === id).elements.map(el => el.selector);
+  assert.ok(selectors('schedule-header').includes('[data-test="student schedule week range"]'));
+  assert.ok(selectors('day-headers').includes('.day-header'));
+  assert.ok(selectors('time-grid').includes('.hour-line'));
+  assert.ok(selectors('schedule-lunch').includes('[data-test="student schedule lunch"]'));
+  assert.ok(selectors('top-navigation').includes('.desktop-navigation-bar'));
+  assert.ok(selectors('top-navigation').includes('.user-tray'));
+  assert.ok(selectors('schedule-card').includes('[data-test="student schedule slot coursework badge"]'));
 });
 
 test('part CSS settings are covered by setting labels', () => {

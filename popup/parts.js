@@ -65,9 +65,9 @@ const SKYMOD_PARTS = [
             },
             {
                 name: "Кнопка «к текущему времени» (если линия вне экрана)",
-                selector: ".now-jump",
-                alt: ".now-jump.-below",
-                note: "Липкий блок (position: sticky; z-index: 5) в колонке сегодняшнего дня: .-above прилипает сверху (top: 16px), .-below снизу (bottom: 16px). Внутри .now-jump-full и .now-jump-compact (компактный вариант для узких экранов 1020-1439px).",
+                selector: "[data-test=\"student schedule now jump\"]",
+                alt: ".now-jump",
+                note: "Липкий блок (position: sticky; z-index: 5) в колонке сегодняшнего дня: .-above прилипает сверху (top: 16px), .-below снизу (bottom: 16px). Внутри .now-jump-full и .now-jump-compact (компактный вариант для узких экранов 1020-1439px), сама кнопка — lab-button.",
             },
         ],
         // Настройки попапа, которые перекрывает CSS этой части: пока часть включена в конструкторе, они в попапе заблокированы.
@@ -97,7 +97,7 @@ const SKYMOD_PARTS = [
         page: 'Расписание ученика (недельная сетка: колонки дней, в них карточки занятий)',
         image: 'img/parts/schedule-card.png',
         description:
-            'Карточка одного занятия: название (перед ним цветная точка предмета), время «13:15–14:50» и справа значок типа занятия; у вебинаров ссылка «Запись →», у тестов бейдж «тест». ' +
+            'Карточка одного занятия: название (перед ним цветная точка предмета), время «13:15–14:50» и справа значок типа занятия; у вебинаров ссылка «Запись →», у тестов бейдж «тест», у курсовых бейдж «курсовая», у занятий с живой кнопкой — кнопка входа. ' +
             'Прошедшие занятия сайт выцвечивает через переменную фона и цвета текста (не opacity). Дизайн обновлён 08.10.2026.',
         elements: [
             {
@@ -137,10 +137,22 @@ const SKYMOD_PARTS = [
                 note: "Только у контрольных. display: inline-flex; height: 20px; padding: 0 8px; мелкий жирный шрифт. Класс -test.",
             },
             {
+                name: "Бейдж «курсовая»",
+                selector: "[data-test=\"student schedule slot coursework badge\"]",
+                alt: ".type-badge.-coursework",
+                note: "Только у курсовых работ. display: inline-flex; height: 20px; padding: 0 8px; мелкий жирный шрифт. Класс -coursework.",
+            },
+            {
                 name: "Ссылка «Запись →» / живая кнопка",
                 selector: "[data-test=\"student schedule slot live action\"]",
                 alt: ".live-action",
-                note: "Прямой потомок карточки, у неё pointer-events: auto (остальное содержимое карточки кликабельным не является). Класс -record у ссылки на запись. У карточек с живой кнопкой (не -record) при наведении фон становится брендовым.",
+                note: "Прямой потомок карточки, у неё pointer-events: auto (остальное содержимое карточки кликабельным не является). Класс -record у ссылки на запись. У карточек с живой кнопкой (не -record) при наведении фон остаётся обычным, а не брендовым. Внутри есть .live-action-full и .live-action-short (короткая подпись на узких карточках).",
+            },
+            {
+                name: "Ссылка на встречу",
+                selector: "[data-test=\"student schedule slot meeting\"]",
+                alt: ".meeting",
+                note: "У занятия со ссылкой на встречу (например, вебинар или созвон). pointer-events: auto; внутри .meeting-icon и .meeting-title.",
             },
             {
                 name: "Кнопка открытия занятия внутри карточки",
@@ -172,7 +184,8 @@ const SKYMOD_PARTS = [
         notes: [
             'Структура: .day-col > .slot-box > app-schedule-slot-card (display: block; height: 100%; container-type: size) > .card.',
             'Расширение SkyMod читает эти карточки, чтобы знать расписание: не переименовывай и не прячь data-атрибуты и кнопку .open.',
-            "Наведение курсора (по CSS сайта): у обычных карточек (кроме -live-test и карточек с живой кнопкой) при :hover фон становится брендовым (var(--ds-color-background-brand)), поверх проявляется узор (псевдоэлемент .card::before с маской, opacity 0 → .6), название и его точка получают цвет brand-extralight, значок типа opacity .8; у прошедших при наведении пропадает выцветание. Правило сайта не !important, поэтому любой background из части его перебивает: если задаёшь фон, задай и вид при наведении ([data-test=\"student schedule slot\"]:hover { ... }), иначе наведение пропадёт. Прозрачность фона при наведении: background-color: rgba(var(--skymod-subject-rgb, 139, 124, 246), 0.35) (переменная --skymod-subject-rgb есть, пока включён «Свой цвет для каждого предмета»; без неё задай свой rgba). Прозрачность карточки целиком вместе с текстом: opacity. Чтобы правило перенеслось на свои блоки, не добавляй к селектору [data-test-subject] и другие data-test-…: такие правила на блоки не переносятся.",
+            'Новое в текущей версии: бейдж курсовой (.type-badge.-coursework), ссылка на встречу (.meeting), состояния .state-note (например, «нет доступа» или «ждём проверки») и живая карточка .live-card с кнопкой входа. Классы .-personal, .-behind, .-on-track и .-live-test тоже могут появляться на .card.',
+            "Наведение курсора (по CSS сайта): у обычных карточек без .-live-test и без живой кнопки при :hover фон становится брендовым (var(--ds-color-background-brand)), поверх проявляется узор (псевдоэлемент .card::before с маской, opacity 0 → .6), название, время, значок типа, .meeting и .state-note получают цвет brand-extralight; у прошедших при наведении пропадает выцветание. Правило сайта не !important, поэтому любой background из части его перебивает: если задаёшь фон, задай и вид при наведении ([data-test=\"student schedule slot\"]:hover { ... }), иначе наведение пропадёт. Прозрачность фона при наведении: background-color: rgba(var(--skymod-subject-rgb, 139, 124, 246), 0.35) (переменная --skymod-subject-rgb есть, пока включён «Свой цвет для каждого предмета»; без неё задай свой rgba). Прозрачность карточки целиком вместе с текстом: opacity. Чтобы правило перенеслось на свои блоки, не добавляй к селектору [data-test-subject] и другие data-test-…: такие правила на блоки не переносятся.",
             "Текст карточки: название (.subject), время (.time) и бейдж (.type-badge) имеют СВОИ color, font-family, font-size и letter-spacing, поэтому правило на самой карточке или на .head до них не доходит (работают только наследуемые свойства без собственного значения, например text-transform и text-decoration). Расширение само переносит color, font-family, font-size, font-weight, line-height и letter-spacing с карточки и .head на .subject и .time (парные правила inherit перед твоим CSS), так что такие правила работают, но точнее и надёжнее писать прямо на [data-test=\"student schedule slot\"] .titles .subject и .titles .time. Явные правила на .subject и .time всегда сильнее переноса.",
             "Цвет предмета задаёт класс -subject-N (по предмету) или -activity-N (по виду занятия, в тёмной теме светлее) через --schedule-subject-accent. Класс -live-test (живой тест) красит фон карточки брендовым цветом, -behind и -on-track меняют --schedule-card-background (оттенок отставания и «в графике»). У карточек с живой кнопкой (.live-action не -record) и у .meeting (ссылка на встречу) pointer-events: auto, а у карточки с .live-action padding-top и padding-bottom по 10px.",
             'Свои блоки, которые пользователь добавил в расписание (.skymod-custom-block), этим CSS не затрагиваются, пока в конструкторе не включена галочка «Применять этот CSS и к своим блокам расписания». Когда она включена, SkyMod сам подменяет селекторы: карточка ([data-test="student schedule slot"], .card, .slot-box) становится блоком, .titles .subject становится названием блока, .titles .time временем блока. Поэтому для того, что должно перейти на блоки, пиши свойства именно в этих селекторах, а не выдумывай .skymod-custom-block в этом CSS. Правила про .type-icon, .head, кнопку .open, состояния (data-test-card-state, data-test-activity-type и т.п.) и прошедшие карточки (-past) на блоки не переносятся. Отличия только для блоков пользователь пишет в отдельной части «Свой блок в расписании».',
@@ -229,6 +242,381 @@ const SKYMOD_PARTS = [
         request: 'свой блок — сделай углы круглее, левую полоску толще, а название тоньше',
     },
     {
+        id: 'schedule-header',
+        name: 'Шапка расписания и переключатель недель',
+        aliases: ['шапка расписания', 'заголовок расписания', 'шапка', 'переключатель недель', 'стрелки недель', 'выбор недели'],
+        page: 'Расписание ученика: верх страницы с заголовком «Расписание» и навигацией по неделям',
+        image: 'img/parts/schedule-header.png',
+        description:
+            'Верхняя часть страницы расписания: заголовок «Расписание», рядом плашка часового пояса, справа стрелки «предыдущая/следующая неделя» и плашка с диапазоном недели («1 декабря – 7 декабря»). ' +
+            'В текущей версии заголовок и переключатель недель лежат в одной flex-строке .page-header; на узких экранах переключатель переносится на отдельную строку.',
+        elements: [
+            {
+                name: 'Страница расписания',
+                selector: '.page',
+                alt: '',
+                note: 'width: calc(100% - 48px); margin: 0 auto; padding: 24px 0 80px; flex: 1 0 auto; display: flex (колонка).',
+            },
+            {
+                name: 'Шапка страницы',
+                selector: '.page-header',
+                alt: '',
+                note: 'display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px. На экранах до 751px gap 12px и margin-bottom 16px.',
+            },
+            {
+                name: 'Группа заголовка',
+                selector: '.page-header .title-group',
+                alt: '',
+                note: 'display: flex; align-items: center; gap: 12px; min-width: 0. Внутри заголовок и плашка часового пояса.',
+            },
+            {
+                name: 'Заголовок «Расписание»',
+                selector: '.page-header .title',
+                alt: '',
+                note: 'margin: 0; color text-primary; шрифт heading-l (на десктопе 1020px+ и мобильных различается). Эту надпись прячет настройка попапа «Убрать заголовок страницы».',
+            },
+            {
+                name: 'Плашка часового пояса',
+                selector: '[data-test="student schedule timezone notice"]',
+                alt: '.timezone-badge',
+                note: 'display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 6px; background background-light; color text-secondary; шрифт caption-m. Внутри иконка .timezone-icon (flex: none) и текст; обёртка .timezone-region (display: inline-flex).',
+            },
+            {
+                name: 'Переключатель недель',
+                selector: '.week-nav',
+                alt: '',
+                note: 'display: grid; grid-template-columns: 40px minmax(152px, auto) 40px; gap: 8px; align-items: center; flex: none. На экранах до 751px flex: 1 1 100%, grid-template-columns: 40px minmax(0, 1fr) 40px. Внутри кнопки назад/вперёд и плашка диапазона.',
+            },
+            {
+                name: 'Кнопка «Предыдущая неделя»',
+                selector: '[data-test="student schedule previous week"]',
+                alt: '',
+                note: 'lab-button размера s, only icon, 40px. Атрибут disabled, когда раньше нельзя.',
+            },
+            {
+                name: 'Диапазон недели',
+                selector: '[data-test="student schedule week range"]',
+                alt: '.week-range',
+                note: 'display: grid; height: 40px; place-items: center; padding: 0 16px; border-radius: 8px; background background-light; color text-primary; white-space: nowrap; шрифт heading-xxs.',
+            },
+            {
+                name: 'Кнопка «Следующая неделя»',
+                selector: '[data-test="student schedule next week"]',
+                alt: '',
+                note: 'lab-button размера s, only icon, 40px.',
+            },
+            {
+                name: 'Уведомление о сбросе времени',
+                selector: '[data-test="student schedule override dropped"]',
+                alt: '.override-notice',
+                note: 'Появляется, если сохранённый перенос времени не применился к аккаунту. Те же .report-banner / .override-notice.',
+            },
+        ],
+        settings: ['hidePageTitle'],
+        scriptControlled: 'текст диапазона и состояние disabled у кнопок недель, наличие плашки часового пояса и уведомления',
+        notes: [
+            'На мобильных (до 751px) .week-nav занимает всю ширину под заголовком: при стилизации шапки проверяй оба режима.',
+            'Кнопки недель — стандартные lab-button; их размер и скругление задаёт дизайн-система сайта.',
+            'В тёмной теме сайта цвета берутся из CSS-переменных --ds-color-* (страница использует [data-laboratory-theme=dark]).',
+        ],
+        example:
+            '.page-header .title {\n' +
+            '    letter-spacing: -0.02em;\n' +
+            '}\n' +
+            '.week-range {\n' +
+            '    border-radius: 999px !important;\n' +
+            '}',
+        request: 'шапка расписания — сделай плашку недели полностью скруглённой, а заголовок чуть плотнее',
+    },
+    {
+        id: 'day-headers',
+        name: 'Заголовки дней недели',
+        aliases: ['дни недели', 'заголовки дней', 'шапка дней', 'дата дня', 'сегодняшний день'],
+        page: 'Расписание ученика: строка над сеткой с названиями дней и датами',
+        image: 'img/parts/day-headers.png',
+        description:
+            'Строка над колонками расписания: сокращённое название дня («Пн», «Вт»), дата и разделители-линии между колонками. ' +
+            'Сегодняшний день выделяется цветом и плашкой вокруг даты, прошедшие дни приглушены.',
+        elements: [
+            {
+                name: 'Сетка расписания',
+                selector: '.grid',
+                alt: '',
+                note: 'display: grid; grid-template-columns: var(--schedule-grid-columns); column-gap: 16px; row-gap: 12px. Колонки дней задаёт переменная --schedule-day-column у каждой шапки и колонки.',
+            },
+            {
+                name: 'Заголовок дня',
+                selector: '.day-header',
+                alt: '.day-header.-today',
+                note: 'display: flex; flex-wrap: wrap; grid-row: 1; grid-column: var(--schedule-day-column); align-self: end; align-items: baseline; gap: 2px 8px; min-width: 0; padding: 0 2px. Классы состояния: -today, -past, -future, -selected (на мобильных).',
+            },
+            {
+                name: 'Прошедший день',
+                selector: '.day-header.-past',
+                alt: '',
+                note: 'opacity: var(--lab-past-day-opacity, .45); цвет текста внутри берётся из --lab-past-day-text. Заголовки прошедших дней слегка выцветают.',
+            },
+            {
+                name: 'Название дня недели',
+                selector: '.day-header .weekday',
+                alt: '.weekday.-today',
+                note: 'color text-primary; white-space: nowrap; шрифт heading-xs. У сегодняшнего дня класс -today: color text-link, а в тёмной теме background-brand-medium.',
+            },
+            {
+                name: 'Дата дня',
+                selector: '.day-header .date',
+                alt: '.day-header.-today .date',
+                note: 'color text-secondary; white-space: nowrap; шрифт caption-m. У сегодняшнего дня (.day-header.-today .date): padding 0 8px; border-radius 12px; background background-brand; color background-brand-extralight.',
+            },
+            {
+                name: 'Разделитель между колонками',
+                selector: '.day-divider',
+                alt: '',
+                note: 'aria-hidden: true; grid-row 1/3; grid-column var(--schedule-day-column); width: 1px; margin-left: -8.5px; background color-mix(in srgb, var(--ds-color-border-primary) 30%, transparent). На мобильных его у невыбранного дня нет.',
+            },
+            {
+                name: 'Мобильный переключатель дней',
+                selector: '[data-test="student schedule day switch"]',
+                alt: '.day-switch.-numeric',
+                note: 'lab-segmented-radio-group. На десктопе (1020px+) .day-switch скрыт; на мобильных показывается .-labelled, до 751px — .-numeric. У дней есть data-test="student schedule day switch numeric".',
+            },
+        ],
+        settings: [],
+        scriptControlled: 'классы -today, -past, -future, -selected, --schedule-day-column, а также показ и скрытие шапок на мобильных',
+        notes: [
+            'Шапки и колонки выровнены одной CSS-сеткой: если меняешь ширину колонки у .day-header, меняй --schedule-day-column, а не margin.',
+            'На экранах до 1019px показывается только выбранный день: остальные .day-header скрываются сайтом через display: none.',
+            'Сегодняшняя дата оформляется через .day-header.-today .date, а название дня — через .weekday.-today; их красят отдельно.',
+        ],
+        example:
+            '.day-header.-today .date {\n' +
+            '    background: #a312f3 !important;\n' +
+            '    border-radius: 999px !important;\n' +
+            '}\n' +
+            '.day-header .weekday {\n' +
+            '    letter-spacing: 0.02em;\n' +
+            '}',
+        request: 'заголовки дней — выдели сегодняшнюю дату фиолетовой плашкой и скругли её сильнее',
+    },
+    {
+        id: 'time-grid',
+        name: 'Сетка времени и колонки дней',
+        aliases: ['сетка', 'сетка времени', 'часовые линии', 'линии часов', 'колонки дней', 'ось времени'],
+        page: 'Расписание ученика: фоновая сетка с часовыми линиями и колонками дней',
+        image: 'img/parts/time-grid.png',
+        description:
+            'Фон расписания: тонкие горизонтальные линии каждый час, колонки дней и (на широких экранах) подписи часов слева. ' +
+            'Линии и подписи лежат в отдельном слое .lines-layer, колонки дней — под ним.',
+        elements: [
+            {
+                name: 'Слой линий',
+                selector: '.lines-layer',
+                alt: '',
+                note: 'position: relative; z-index: 1; grid-row: 2; grid-column: 1/-1; pointer-events: none. Внутри .hour-line, .lunch-band и (на широких экранах) .axis-col.',
+            },
+            {
+                name: 'Часовая линия',
+                selector: '.hour-line',
+                alt: '',
+                note: 'position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--ds-color-border-primary) 30%, transparent). top задаёт сайт инлайном (в пикселях).',
+            },
+            {
+                name: 'Ось времени',
+                selector: '.axis-col',
+                alt: '',
+                note: 'position: relative; min-width: 44px; В ТЕКУЩЕЙ ВЕРСИИ САЙТА скрыта (display: none) — подписи часов в интерфейсе не видны. Оставлена в разметке как задел.',
+            },
+            {
+                name: 'Подпись часа',
+                selector: '.tick-label',
+                alt: '',
+                note: 'position: absolute; right: 8px; transform: translateY(-50%); color text-tertiary; шрифт ui-monospace, Cascadia Mono, Consolas, Menlo, monospace, 12px/16px; white-space: nowrap. top задаёт сайт.',
+            },
+            {
+                name: 'Колонка дня',
+                selector: '.day-col',
+                alt: '.day-col.-selected',
+                note: 'position: relative; grid-row: 2; grid-column: var(--schedule-day-column); overflow: hidden; border-radius: 8px. Классы: -past, -today, -selected. Высота задаётся инлайном.',
+            },
+            {
+                name: 'Пустой день',
+                selector: '[data-test="student schedule empty day"]',
+                alt: '.day-empty',
+                note: 'display: none на десктопе; на мобильных показывается, если выбранный день пуст: display: grid; grid-row: 2; grid-column: 1; padding: 48px 0.',
+            },
+        ],
+        settings: [],
+        scriptControlled: 'top у .hour-line и .tick-label, height у .day-col, --schedule-grid-columns у .grid, классы -past/-today/-selected',
+        notes: [
+            'В текущей версии .axis-col скрыт (display: none), поэтому подписи часов в обычном виде не видны; не удивляйся, что .tick-label не виден.',
+            'Линии полупрозрачные: цвет считается как 30% от --ds-color-border-primary поверх фона. Чтобы перекрасить сетку, меняй border-top у .hour-line.',
+            'Слой линий не перехватывает клики (pointer-events: none), поэтому background у .lines-layer тоже допустим.',
+        ],
+        example:
+            '.hour-line {\n' +
+            '    border-top-color: rgba(163, 18, 243, 0.35) !important;\n' +
+            '}\n' +
+            '.day-col {\n' +
+            '    background: rgba(255, 255, 255, 0.02) !important;\n' +
+            '    border-radius: 12px !important;\n' +
+            '}',
+        request: 'сетка времени — сделай часовые линии чуть заметнее с фиолетовым оттенком, а колонки дней сильнее скруглёнными',
+    },
+    {
+        id: 'schedule-lunch',
+        name: 'Обеденный перерыв',
+        aliases: ['обед', 'обеденный перерыв', 'перерыв', 'обеденная полоса', 'обед в расписании'],
+        page: 'Расписание ученика: горизонтальная полоса обеденного перерыва поверх сетки',
+        image: 'img/parts/schedule-lunch.png',
+        description:
+            'Полоса обеденного перерыва в сетке расписания с подписью «Обед 13:00–14:00». ' +
+            'Лежит поверх часовых линий поперёк всех колонок дней; если подпись не помещается или перерыв не задан, сайт скрывает полосу.',
+        elements: [
+            {
+                name: 'Полоса обеда',
+                selector: '[data-test="student schedule lunch"]',
+                alt: '.lunch-band',
+                note: 'display: flex; position: absolute; left: var(--schedule-lunch-left, 0%); width: var(--schedule-lunch-width, 100%); box-sizing: border-box; align-items: center; justify-content: center; gap: 6px; color text-secondary; шрифт caption-s. top и height сайт выставляет инлайном по времени перерыва. Внутренний текст — «Обед» и время через тире.',
+            },
+            {
+                name: 'Полоса без подписи',
+                selector: '.lunch-band.-no-label',
+                alt: '',
+                note: 'visibility: hidden. Появляется, когда подпись не помещается в доступную ширину (или в случае, когда метка не может быть показана).',
+            },
+            {
+                name: 'Обед в выбранном занятом дне',
+                selector: '.lunch-band.-selected-busy',
+                alt: '',
+                note: 'Класс только на мобильных (до 1019px), когда выбранный день занят в обеденное время: полоса становится visibility: hidden. На широком экране полоса растягивается на 100% ширины.',
+            },
+            {
+                name: 'Слой линий (в нём лежит полоса)',
+                selector: '.lines-layer',
+                alt: '',
+                note: 'position: relative; z-index: 1; grid-row: 2; grid-column: 1/-1; pointer-events: none. Полоса позиционируется внутри этого слоя от его верха.',
+            },
+        ],
+        settings: [],
+        scriptControlled: 'top, height, --schedule-lunch-left, --schedule-lunch-width у .lunch-band, а также классы -no-label и -selected-busy',
+        notes: [
+            'У .lunch-band в стилях сайта нет своего фона — есть только цвет текста. Чтобы полоса была видна как плашка, задай ей background (и при желании border-radius / padding).',
+            'Сейчас полоса позиционируется от верха .lines-layer: top и height в пикселях сайт считает сам по времени обеда; не меняй их, иначе полоса съедет с часа обеда.',
+            'Если на мобильных полоса пропадает, проверь .lunch-band.-selected-busy: сайт скрывает её, когда выбранный день занят в это время.',
+        ],
+        example:
+            '[data-test="student schedule lunch"] {\n' +
+            '    background: rgba(249, 73, 25, 0.12) !important;\n' +
+            '    border-top: 1px dashed rgba(249, 73, 25, 0.5) !important;\n' +
+            '    border-bottom: 1px dashed rgba(249, 73, 25, 0.5) !important;\n' +
+            '    color: #f94919 !important;\n' +
+            '}',
+        request: 'обед — подсвети полосу полупрозрачным оранжевым и сделай пунктирные границы',
+    },
+    {
+        id: 'top-navigation',
+        name: 'Верхняя навигация и профиль',
+        aliases: ['верхняя навигация', 'навигация', 'меню', 'шапка сайта', 'профиль', 'аватарка', 'кнопка выхода', 'айленд'],
+        page: 'Любая страница кабинета ученика: верхняя панель с разделами, аватаркой и кнопкой выхода',
+        image: 'img/parts/top-navigation.png',
+        description:
+            'Закреплённая верхняя панель кабинета: значок слева, по центру «пилюля» с разделами «Расписание», «Предметы», «Документы», «Профиль», ' +
+            'справа — плашки с бонусами, переключателем темы, аватаркой и кнопкой выхода. На экранах уже 1020px она заменяется мобильным «айлендом» с меню.',
+        elements: [
+            {
+                name: 'Панель навигации (десктоп)',
+                selector: '.desktop-navigation',
+                alt: '',
+                note: 'min-height: 56px; padding: 12px 24px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px. На экранах до 1019px display: none.',
+            },
+            {
+                name: 'Значок слева',
+                selector: '.desktop-brand-mark',
+                alt: '',
+                note: 'grid-column: 1; width: 32px; height: 32px; background text-primary; mask: url(стрелки) center/contain no-repeat. Прячется настройкой попапа «Убрать значок слева в шапке».',
+            },
+            {
+                name: 'Пилюля с разделами',
+                selector: '.desktop-navigation-bar',
+                alt: '',
+                note: 'grid-column: 2; padding: 8px; display: flex; align-items: center; gap: 2px; border-radius: 12px; background: color-mix(in srgb, background-secondary 78%, transparent); backdrop-filter: blur(20px) saturate(140%). Прячется настройкой «Убрать меню разделов».',
+            },
+            {
+                name: 'Пункт раздела',
+                selector: '.desktop-navigation-item',
+                alt: '.desktop-navigation-item.-active',
+                note: 'lab-button, border-radius: 8px; transition: background-color .2s ease. Атрибуты: data-section-id (schedule, subjects, documents, profile и др.) и data-testid="student-cabinet-navigation section <id>". Активный получает -active с фоном 90% background-light, hover — 60%.',
+            },
+            {
+                name: 'Подпись раздела',
+                selector: '.desktop-navigation-label',
+                alt: '',
+                note: 'color text-secondary; шрифт caption-s; у активного пункта цвет text-primary. Рядом может быть .navigation-notification-dot (красная точка 6x6).',
+            },
+            {
+                name: 'Правый ряд',
+                selector: '.tray-row',
+                alt: '',
+                note: 'grid-column: 3; justify-self: end; align-self: stretch; display: flex; align-items: stretch; gap: 12px. Внутри плашка бонусов, переключатель темы и .user-tray.',
+            },
+            {
+                name: 'Блок пользователя',
+                selector: '.user-tray',
+                alt: '',
+                note: 'align-self: stretch; padding: 8px; display: flex; align-items: center; gap: 4px; border-radius: 12px; background: color-mix(in srgb, background-secondary 78%, transparent); backdrop-filter: blur(20px) saturate(140%). Прячется настройкой «Убрать аватарку и кнопку выхода».',
+            },
+            {
+                name: 'Кнопка профиля с аватаркой',
+                selector: '[data-test="student cabinet navigation profile avatar"]',
+                alt: '.user-avatar',
+                note: 'lab-button-ссылка; внутри .user-avatar 28x28px, border-radius: 50%, margin-left: 4px, фон background-brand-medium; при наличии фото класс -photo и background-image.',
+            },
+            {
+                name: 'Кнопка выхода',
+                selector: '[data-test="student cabinet navigation logout"]',
+                alt: '.user-tray-logout',
+                note: 'lab-button, width: 36px; flex: 0 0 36px; border-radius: 8px; hover — фон 60% background-light. Иконка внутри .user-tray-logout-icon (fill text-secondary, при hover text-primary).',
+            },
+            {
+                name: 'Мобильный айленд',
+                selector: '.dynamic-island',
+                alt: '.dynamic-island.-open',
+                note: 'position: fixed; top: 16px; left: 50%; z-index: 20; width: inherit; border-radius: 14px; transform: translateX(-50%); background: color-mix(background-secondary 78%, transparent); backdrop-filter: blur(20px) saturate(140%). -open — раскрытое меню (фон 72%, blur 28px). Внутри .island-bar (min-height 40px, padding 11px, flex, gap 4px) и .island-current-section.',
+            },
+            {
+                name: 'Кнопка меню в айленде',
+                selector: '[data-test="student dashboard island menu"]',
+                alt: '.island-menu-trigger',
+                note: 'lab-button с иконкой меню; открывает/закрывает панель разделов. Рядом скрытый .visually-hidden текст и .island-menu-notification-dot.',
+            },
+            {
+                name: 'Список разделов в айленде',
+                selector: '.island-navigation',
+                alt: '.island-navigation-item',
+                note: 'display: grid. Пункты .island-navigation-item (padding-inline 12px) с разделителем :before (1px вверху); активный помечает .-active и красит .island-navigation-layout в text-link. У пунктов data-test="student dashboard island section <id>".',
+            },
+        ],
+        settings: ['hideUserTray', 'hideNavSections', 'hideBrandMark'],
+        scriptControlled: 'класс -active и aria-current у пунктов, класс -open у .dynamic-island, содержимое и ширина айленда',
+        notes: [
+            'В попапе SkyMod на вкладке «Удобство» есть переключатели «Убрать аватарку и кнопку выхода», «Убрать меню разделов» и «Убрать значок слева в шапке». Свой CSS применяется поверх них.',
+            'Десктопная панель показывается с 1020px, мобильный айленд — до 1019px. Если красишь оба, проверяй оба брейкпоинта.',
+            'Некоторые кнопки в правом ряду (например, магазин призов) рендерятся отдельными компонентами и имеют свои data-testid вида student-cabinet-navigation-…; универсальные селекторы — .tray-row, .user-tray.',
+            'У .desktop-navigation-item активное состояние — класс -active; его можно использовать в селекторах, например .desktop-navigation-item.-active.',
+        ],
+        example:
+            '.desktop-navigation-bar {\n' +
+            '    border-radius: 999px !important;\n' +
+            '}\n' +
+            '.desktop-navigation-item.-active {\n' +
+            '    background: rgba(163, 18, 243, 0.28) !important;\n' +
+            '}\n' +
+            '.user-avatar {\n' +
+            '    box-shadow: 0 0 0 2px rgba(249, 73, 25, 0.8);\n' +
+            '}',
+        request: 'верхняя навигация — скругли меню в пилюлю, подсвети активный раздел фиолетовым и обведи аватарку оранжевым',
+    },
+    {
         id: 'schedule-popup',
         name: 'Окно занятия (по клику на карточку)',
         aliases: ['окно занятия', 'окно урока', 'попап урока', 'модалка', 'диалог занятия', 'подложка окна'],
@@ -259,7 +647,14 @@ const SKYMOD_PARTS = [
             { name: 'Ссылка «Страница предмета →»', selector: '[data-test="student schedule slot popup"] [data-test="student schedule slot popup subject link"]', alt: '.subject-link', note: 'Кнопка без рамки; в тёмной теме цвет берётся из --ds-color-background-brand-medium.' },
             { name: 'Заголовок занятия', selector: '[data-test="student schedule slot popup"] .header-text .title', alt: '', note: 'Например «Тест. Элементы теории множеств. 1 часть».' },
             { name: 'Строка «Тип · время»', selector: '[data-test="student schedule slot popup"] .meta', alt: '', note: 'Например «Тренажёр · 11:10–12:45». font-size 13px.' },
-            { name: 'Блок «Двигайся по порядку»', selector: '[data-test="student schedule slot catch-up"]', alt: '.catch-up', note: 'Внутри: заголовок [data-test="student schedule slot catch-up title"] и список ol.catch-up-list с шагами li.step.' },
+            { name: 'Бейдж «Антифрод-контроль»', selector: '[data-test="student schedule slot popup antifraud"]', alt: '.antifraud-badge', note: 'Показывается только у тестов с проверкой антифродом (test.antifraud === true). Рядом с .meta.' },
+            { name: 'Подсказка о недоступности', selector: '[data-test="student schedule slot uat no access"]', alt: '.uat-no-access', note: 'Состояние, когда доступ к контрольной ещё не открыт. Внутри .uat-no-access-title, .uat-no-access-text и кнопка «Проверить доступ» [data-test="student schedule slot uat check access"]. У ожидания — [data-testid="student schedule midterm waiting"].' },
+            { name: 'Блок вебинара', selector: '[data-test="student schedule slot webinar upcoming"]', alt: '[data-test="student schedule slot webinar live"], [data-test="student schedule slot webinar past"]', note: 'Блок .webinar в .body: состояние upcoming / live / past. Внутри .webinar-title и кнопка [data-test="student schedule slot webinar join"], подсказка room-not-opened, ссылка на запись [data-test="student schedule slot webinar record"].' },
+            { name: 'Список своих ссылок', selector: '[data-test="student schedule slot custom links"]', alt: '.links', note: 'Блок .links со строками .link-item; каждая строка [data-test="student schedule slot custom link"] (.link-row) с .link-title и .link-open.' },
+            { name: 'Блок мобильного приложения', selector: '[data-test="student schedule slot mobile app"]', alt: '.mobile-app', note: 'Показывается для занятий, доступных в приложении. Внутри .mobile-app-title и .mobile-app-web-action с кнопкой [data-testid="student schedule slot open trainings"].' },
+            { name: 'Состояния «всё сделано» и «нечего делать»', selector: '[data-test="student schedule slot catch-up title"]', alt: '.all-done, .nothing-to-do', note: 'Заголовок блока шагов имеет data-test="student schedule slot catch-up title" и классы .all-done-title или .nothing-to-do-title. У тестов есть [data-test="student schedule slot test note"], [data-test="student schedule slot test note title"], [data-test="student schedule slot test note hint"], кнопки test results / test join.' },
+            { name: 'Кнопка «Открыть тест»', selector: '[data-test="student schedule slot test results"]', alt: '.all-done', note: 'Кнопка перехода к результатам теста; рядом .all-done-icon.-big и .all-done-hint.' },
+            { name: 'Блок «Двигайся по порядку»', selector: '[data-test="student schedule slot catch-up"]', alt: '.catch-up', note: 'Внутри: шапка .catch-up-head с заголовком [data-test="student schedule slot catch-up title"] и счётчиком долгов [data-test="student schedule slot catch-up debts"], список .catch-up-list с шагами .step. У шага .rungs с .line, .rung и .row/.row-locked.' },
             { name: 'Шаг в списке', selector: '[data-test="student schedule slot popup"] .catch-up-list .step', alt: '.row', note: 'Сетка из двух колонок: номер (.rung, 28px) и строка действия (кнопка .row).' },
             { name: 'Кнопка-строка шага', selector: '[data-test="student schedule slot catch-up row open"]', alt: '.row', note: 'Первый невыполненный шаг получает класс -first (жирный заголовок, жёлтая подпись и жёлтая кнопка). Атрибуты data-test-row-kind и data-test-row-activity задают тип, например test-prep.' },
             { name: 'Название шага', selector: '[data-test="student schedule slot popup"] .row-title', alt: '', note: 'font-size 18px.' },
@@ -317,6 +712,10 @@ const SKYMOD_SETTING_LABELS = {
     nowLineColor: "Цвет полоски",
     nowLineHidden: "Убрать полоску «сейчас»",
     scheduleCardColors: "Свой цвет для каждого предмета",
+    hidePageTitle: "Убрать заголовок страницы",
+    hideUserTray: "Убрать аватарку и кнопку выхода",
+    hideNavSections: "Убрать меню разделов",
+    hideBrandMark: "Убрать значок слева в шапке",
 };
 
 const SKYMOD_PART_CSS_RULES = [
