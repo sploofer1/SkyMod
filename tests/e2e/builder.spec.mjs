@@ -84,3 +84,120 @@ test('edits a site part CSS and saves sitePartsCss', async () => {
   await expect(page.locator('#part-state-label')).toHaveText('Применяется на сайте');
   await page.close();
 });
+
+test('saves, applies and clears site presets with code, layer and cursor option', async () => {
+  const page = await openBuilder();
+  await page.locator('.mode-btn[data-mode="site"]').click();
+  const html = '<canvas id="c"></canvas>';
+  const css = '#c { position: fixed; inset: 0; }';
+  const js = 'console.log("site");';
+  await page.locator('#site-code-html').fill(html);
+  await page.locator('#site-code-css').fill(css);
+  await page.locator('#site-code-js').fill(js);
+  await page.locator('#site-opt-layer').selectOption('over');
+  await page.locator('label.switch', { has: page.locator('#site-opt-interactive') }).locator('.switch-track').click();
+  await waitForStorage(ext.sw, data =>
+    data.siteBuilderHtml === html && data.siteBuilderCss === css && data.siteBuilderJs === js &&
+    data.siteBuilderLayer === 'over' && data.siteBuilderInteractive === true,
+  );
+
+  page.once('dialog', dialog => dialog.accept('Фон на ночь'));
+  await page.locator('#site-preset-save').click();
+  const withPreset = await waitForStorage(ext.sw, data => Array.isArray(data.siteBuilderPresets) && data.siteBuilderPresets.length === 1);
+  expect(withPreset.siteBuilderPresets[0]).toMatchObject({
+    name: 'Фон на ночь', html, css, js, layer: 'over', interactive: true,
+  });
+  expect(typeof withPreset.siteBuilderPresets[0].parts).toBe('object');
+  await expect(page.locator('#site-preset-list')).toContainText('Фон на ночь');
+
+  const changed = '#c { color: red; }';
+  await page.locator('#site-code-css').fill(changed);
+  await waitForStorage(ext.sw, data => data.siteBuilderCss === changed);
+  await page.locator('#site-preset-list .preset-name', { hasText: 'Фон на ночь' }).click();
+  const restored = await waitForStorage(ext.sw, data => data.siteBuilderCss === css && data.siteBuilderLayer === 'over');
+  expect(restored.siteBuilderHtml).toBe(html);
+  expect(restored.siteBuilderJs).toBe(js);
+  expect(restored.siteBuilderInteractive).toBe(true);
+  await expect(page.locator('#site-code-css')).toHaveValue(css);
+  await expect(page.locator('#site-opt-layer')).toHaveValue('over');
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#clear-site-code').click();
+  const cleared = await waitForStorage(ext.sw, data =>
+    data.siteBuilderHtml === '' && data.siteBuilderCss === '' && data.siteBuilderJs === '',
+  );
+  expect(cleared.siteBuilderHtml).toBe('');
+  expect(cleared.siteBuilderCss).toBe('');
+  expect(cleared.siteBuilderJs).toBe('');
+  await expect(page.locator('#site-code-html')).toHaveValue('');
+  await page.close();
+});
+
+test('exports and imports popup constructor file and reports malformed JSON', async () => {
+  const fs = await import('node:fs/promises');
+  await seedStorage(ext.sw, {
+    builderHtml: '<b id="x"></b>',
+    builderCss: '#x { color: red; }',
+    builderJs: 'root.dataset.ok = "1";',
+    builderLayer: 'over',
+    builderScope: 'header',
+    builderInteractive: true,
+    builderGlobalCss: '.tab-content { opacity: 1; }',
+    builderGlobalCssEnabled: true,
+  });
+  const page = await openBuilder();
+  await expect(page.locator('#code-html')).toHaveValue('<b id="x"></b>');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#file-export').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('skymod-constructor.json');
+  const exported = JSON.parse(await fs.readFile(await download.path(), 'utf8'));
+  expect(exported).toMatchObject({
+    html: '<b id="x"></b>',
+    css: '#x { color: red; }',
+    js: 'root.dataset.ok = "1";',
+    layer: 'over',
+    scope: 'header',
+    interactive: true,
+    globalCss: '.tab-content { opacity: 1; }',
+    globalCssEnabled: true,
+  });
+
+  const imported = {
+    html: '<i id="y"></i>',
+    css: '#y { opacity: .5; }',
+    js: 'console.log("imported");',
+    layer: 'under',
+    scope: 'panel',
+    interactive: false,
+    globalCss: 'body { color: blue; }',
+    globalCssEnabled: true,
+  };
+  await page.locator('#file-import-input').setInputFiles({
+    name: 'preset.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(imported)),
+  });
+  const stored = await waitForStorage(ext.sw, data => data.builderCss === imported.css && data.builderHtml === imported.html);
+  expect(stored).toMatchObject({
+    builderHtml: imported.html,
+    builderCss: imported.css,
+    builderJs: imported.js,
+    builderLayer: 'under',
+    builderScope: 'panel',
+    builderInteractive: false,
+    builderGlobalCss: imported.globalCss,
+    builderGlobalCssEnabled: true,
+  });
+  await expect(page.locator('#code-css')).toHaveValue(imported.css);
+  await expect(page.locator('#opt-scope')).toHaveValue('panel');
+
+  await page.locator('#file-import-input').setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{broken'),
+  });
+  await expect(page.locator('#error-list .error-entry').last()).toContainText('Не удалось прочитать файл');
+  await page.close();
+});

@@ -8,7 +8,7 @@
 
   <p>
     <a href="https://developer.chrome.com/docs/extensions/mv3/"><img src="https://img.shields.io/badge/Manifest-V3-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3"></a>
-    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.19.3-4c6ef5?style=flat-square" alt="Version"></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.22.0-4c6ef5?style=flat-square" alt="Version"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fbf6f?style=flat-square" alt="License"></a>
     <a href="#-разработка"><img src="https://img.shields.io/badge/stack-vanilla%20JS-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="Vanilla JS"></a>
     <a href="#-разработка"><img src="https://img.shields.io/badge/dependencies-0-success?style=flat-square" alt="Dependencies"></a>

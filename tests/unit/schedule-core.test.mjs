@@ -154,3 +154,76 @@ test('push schedule posts message to frame window', async () => {
   await evalIn(ctx, 'skymodPushSchedule({}, {})');
   assert.equal(messages.length, 1);
 });
+
+test('slot parser accepts dot times, empty kind/title and equal times as next day', () => {
+  assert.deepEqual(plain(call('skymodParseSlotLabel', '  ; 9.05–10.00 ; ')), {
+    startMin: 545,
+    endMin: 600,
+    kind: '',
+    title: '',
+  });
+  assert.deepEqual(plain(call('skymodParseSlotLabel', 'Занятие 10:00-10:00')), {
+    startMin: 600,
+    endMin: 2040,
+    kind: 'Занятие',
+    title: '',
+  });
+});
+
+test('hsl conversion and uppercase subject colors stay valid', () => {
+  assert.equal(call('skymodHslToHex', 0, 100, 50), '#ff0000');
+  assert.equal(call('skymodHslToHex', 120, 100, 50), '#00ff00');
+  assert.equal(call('skymodHslToHex', 240, 100, 50), '#0000ff');
+  assert.equal(call('skymodHslToHex', 0, 0, 100), '#ffffff');
+  assert.equal(call('skymodSubjectColor', 'math', { math: '#ABCDEF' }), '#ABCDEF');
+  assert.equal(call('skymodIsHexColor', '#ABCDEF'), true);
+  assert.equal(call('skymodIsHexColor', null), false);
+});
+
+test('schedule boundaries and empty inputs produce exact phases, counters and progress', () => {
+  const base = new Date(2026, 11, 29, 10, 0, 0).getTime();
+  const lesson = { id: 'a', subject: 'math', start: base, end: base + 60 * 60000 };
+  const start = plain(call('skymodBuildSchedule', [lesson], base, {}));
+  assert.equal(start.phase, 'lesson');
+  assert.equal(start.current.id, 'a');
+  assert.equal(start.current.progress, 0);
+  assert.equal(start.current.minutesLeft, 60);
+  assert.equal(start.dayProgress, 0);
+  assert.equal(start.remaining, 1);
+
+  const end = plain(call('skymodBuildSchedule', [lesson], base + 60 * 60000, {}));
+  assert.equal(end.phase, 'after');
+  assert.equal(end.current, null);
+  assert.equal(end.previous.id, 'a');
+  assert.equal(end.next, null);
+  assert.equal(end.remaining, 0);
+  assert.equal(end.dayProgress, 1);
+  assert.equal(end.color, null);
+
+  const broken = plain(call('skymodBuildSchedule', [null, { start: base, end: base }, { start: 'x', end: base + 1 }], base, {}));
+  assert.equal(broken.ready, false);
+  assert.equal(broken.phase, 'free');
+  assert.equal(broken.lessons.length, 0);
+  assert.equal(plain(call('skymodBuildSchedule', null, base, null)).ready, false);
+});
+
+test('next lesson minutesUntil is rounded up and before-phase uses its color', () => {
+  const base = new Date(2026, 11, 29, 10, 0, 0).getTime();
+  const lesson = { id: 'a', subject: 'math', start: base + 90000, end: base + 3690000 };
+  const before = plain(call('skymodBuildSchedule', [lesson], base, {}));
+  assert.equal(before.phase, 'before');
+  assert.equal(before.next.id, 'a');
+  assert.equal(before.next.minutesUntil, 2);
+  assert.equal(before.color, before.next.color);
+  assert.equal(before.dayProgress, 0);
+  assert.equal(before.remaining, 1);
+});
+
+test('schedule cache and push tolerate missing cache or frame', async () => {
+  ctx.chrome = { storage: { local: { get: async () => ({}) } } };
+  const empty = await evalIn(ctx, 'skymodLoadScheduleFromCache({})');
+  assert.equal(empty.ready, false);
+  assert.equal(empty.phase, 'free');
+  await assert.doesNotReject(() => evalIn(ctx, 'skymodPushSchedule(null, {})'));
+  await assert.doesNotReject(() => evalIn(ctx, 'skymodPushSchedule({}, {})'));
+});

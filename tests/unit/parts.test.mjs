@@ -85,3 +85,72 @@ test('generic and site-bg prompts are non-empty and mention constraints', () => 
   assert.match(siteBg, /canvas|Canvas/);
   assert.match(siteBg, /requestAnimationFrame/);
 });
+
+test('every part prompt contains its selectors, example, request placeholder and shared rules', () => {
+  const parts = get('SKYMOD_PARTS');
+  for (const part of parts) {
+    const prompt = call('skymodBuildPartPrompt', part);
+    assert.ok(prompt.includes(part.name), part.id);
+    assert.ok(prompt.includes(part.request), part.id);
+    assert.ok(prompt.includes(part.example), part.id);
+    assert.ok(prompt.includes('skymod:raw'), part.id);
+    assert.ok(prompt.includes('!important'), part.id);
+    assert.ok(prompt.includes('.cdk-overlay-container'), part.id);
+    assert.ok(prompt.includes('--skymod-lesson-color'), part.id);
+    assert.ok(prompt.includes('Вот что я хочу:'), part.id);
+    assert.equal(prompt.includes('undefined'), false, part.id);
+    for (const el of part.elements) assert.ok(prompt.includes(el.selector), `${part.id}: ${el.selector}`);
+    if (part.elements.some(el => el.alt)) assert.ok(prompt.includes('запасной вариант'), part.id);
+    if (part.scriptControlled) assert.ok(prompt.includes('НЕ подлежит переопределению'), part.id);
+  }
+});
+
+test('part prompt mentions card background note and popup setting conflicts only where applicable', () => {
+  const parts = get('SKYMOD_PARTS');
+  const card = parts.find(p => p.id === 'schedule-card');
+  const nowLine = parts.find(p => p.id === 'now-line');
+  const cardPrompt = call('skymodBuildPartPrompt', card);
+  assert.ok(cardPrompt.includes('SKYMOD_CARD'));
+  assert.ok(cardPrompt.includes('Применять этот CSS и к своим блокам расписания'));
+  assert.ok(cardPrompt.includes('HTML и JS'));
+  const nowPrompt = call('skymodBuildPartPrompt', nowLine);
+  assert.ok(nowPrompt.includes('Цвет полоски'));
+  assert.ok(nowPrompt.includes('Убрать полоску «сейчас»'));
+  assert.equal(nowPrompt.includes('SKYMOD_CARD'), false);
+  const timeGrid = parts.find(p => p.id === 'time-grid');
+  assert.equal(call('skymodBuildPartPrompt', timeGrid).includes('SKYMOD_CARD'), false);
+});
+
+test('behavior prompts describe body API, slots, sanitizing and return code blocks', () => {
+  const parts = get('SKYMOD_PARTS').filter(p => p.behavior);
+  assert.deepEqual(parts.map(p => p.id), ['schedule-card', 'custom-block']);
+  for (const part of parts) {
+    const prompt = call('skymodBuildBehaviorPrompt', part);
+    assert.ok(prompt.includes(part.name), part.id);
+    assert.ok(prompt.includes(part.behavior.itemSelector), part.id);
+    assert.ok(prompt.includes(part.behavior.itemName), part.id);
+    assert.ok(prompt.includes(part.behavior.fields), part.id);
+    assert.ok(prompt.includes(part.behavior.layout), part.id);
+    assert.ok(prompt.includes('api.onCards'), part.id);
+    assert.ok(prompt.includes('api.onHover'), part.id);
+    assert.ok(prompt.includes('api.onLeave'), part.id);
+    assert.ok(prompt.includes('api.onClick'), part.id);
+    assert.ok(prompt.includes('api.storage.get'), part.id);
+    assert.ok(prompt.includes('data-skymod-slot='), part.id);
+    assert.ok(prompt.includes('skymod-card-slot'), part.id);
+    assert.ok(prompt.includes('HTML:'), part.id);
+    assert.ok(prompt.includes('CSS:'), part.id);
+    assert.ok(prompt.includes('JS:'), part.id);
+    assert.ok(prompt.includes(part.behavior.example.js), part.id);
+    assert.equal(prompt.includes('undefined'), false, part.id);
+  }
+});
+
+test('generic prompt asks for DevTools data and limits behavior to registry parts', () => {
+  const prompt = call('skymodBuildGenericPartPrompt');
+  assert.match(prompt, /outerHTML/);
+  assert.match(prompt, /DevTools/);
+  assert.match(prompt, /только CSS/i);
+  assert.match(prompt, /двух частей реестра/);
+  assert.equal(prompt.includes('undefined'), false);
+});
