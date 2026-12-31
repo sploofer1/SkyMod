@@ -1,31 +1,34 @@
 <div align="center">
+  <img src="icon.png" width="160" alt="SkyMod icon">
+  <h1>SkyMod</h1>
+  <p>
+    <b>Свой цвет, фон и расписание в личном кабинете Skyeng / Skypro:</b><br>
+    тема, canvas-анимация и собственный код прямо на странице сайта.
+  </p>
 
-<img src="icon.png" width="260" alt="SkyMod icon">
+  <p>
+    <a href="https://developer.chrome.com/docs/extensions/mv3/"><img src="https://img.shields.io/badge/Manifest-V3-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3"></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.19.3-4c6ef5?style=flat-square" alt="Version"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fbf6f?style=flat-square" alt="License"></a>
+    <a href="#-разработка"><img src="https://img.shields.io/badge/stack-vanilla%20JS-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="Vanilla JS"></a>
+    <a href="#-разработка"><img src="https://img.shields.io/badge/dependencies-0-success?style=flat-square" alt="Dependencies"></a>
+    <a href="#-установка"><img src="https://img.shields.io/badge/Chromium-120%2B-8a8f98?style=flat-square&logo=googlechrome&logoColor=white" alt="Chromium"></a>
+  </p>
 
-# SkyMod
+  <p>
+    <a href="https://github.com/sploofer1/SkyMod"><img src="https://img.shields.io/github/repo-size/sploofer1/SkyMod?style=flat-square" alt="Size"></a>
+    <a href="https://github.com/sploofer1/SkyMod/commits/main"><img src="https://img.shields.io/github/last-commit/sploofer1/SkyMod?style=flat-square" alt="Last commit"></a>
+    <a href="https://github.com/sploofer1/SkyMod/stargazers"><img src="https://img.shields.io/github/stars/sploofer1/SkyMod?style=flat-square" alt="Stars"></a>
+    <a href="https://github.com/sploofer1/SkyMod/network/members"><img src="https://img.shields.io/github/forks/sploofer1/SkyMod?style=flat-square" alt="Forks"></a>
+    <a href="https://github.com/sploofer1/SkyMod/issues"><img src="https://img.shields.io/github/issues/sploofer1/SkyMod?style=flat-square" alt="Issues"></a>
+  </p>
 
-**Свой цвет, фон и расписание в личном кабинете Skyeng / Skypro:<br>тема, canvas-анимация и собственный код прямо на странице сайта.**
-
-<br>
-
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
-[![Version](https://img.shields.io/badge/version-2.19.3-4c6ef5?style=flat-square)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-3fbf6f?style=flat-square)](LICENSE)
-[![Vanilla JS](https://img.shields.io/badge/stack-vanilla%20JS-f7df1e?style=flat-square&logo=javascript&logoColor=black)](#-разработка)
-[![Dependencies](https://img.shields.io/badge/dependencies-0-success?style=flat-square)](#-разработка)
-[![Chromium](https://img.shields.io/badge/Chromium-120%2B-8a8f98?style=flat-square&logo=googlechrome&logoColor=white)](#-установка)
-
-[![Size](https://img.shields.io/github/repo-size/sploofer1/SkyMod?style=flat-square)](https://github.com/sploofer1/SkyMod)
-[![Last commit](https://img.shields.io/github/last-commit/sploofer1/SkyMod?style=flat-square)](https://github.com/sploofer1/SkyMod/commits/main)
-[![Stars](https://img.shields.io/github/stars/sploofer1/SkyMod?style=flat-square)](https://github.com/sploofer1/SkyMod/stargazers)
-[![Forks](https://img.shields.io/github/forks/sploofer1/SkyMod?style=flat-square)](https://github.com/sploofer1/SkyMod/network/members)
-[![Issues](https://img.shields.io/github/issues/sploofer1/SkyMod?style=flat-square)](https://github.com/sploofer1/SkyMod/issues)
-
-<br>
-
-| | | | |
-| :---: | :---: | :---: | :---: |
-| [![Установить](https://img.shields.io/badge/Установить-из_исходников-4c6ef5?style=for-the-badge&logo=googlechrome&logoColor=white)](#-установка) | [![Баг](https://img.shields.io/badge/Создать-bug_report-d9534f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sploofer1/SkyMod/issues/new?template=bug_report.yml) | [![Идея](https://img.shields.io/badge/Предложить-идею-3fbf6f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sploofer1/SkyMod/issues/new?labels=enhancement) | [![Changelog](https://img.shields.io/badge/История-изменений-8a8f98?style=for-the-badge)](CHANGELOG.md) |
+  <p>
+    <a href="#-установка"><img src="https://img.shields.io/badge/Установить-из_исходников-4c6ef5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Установить"></a>
+    <a href="https://github.com/sploofer1/SkyMod/issues/new?template=bug_report.yml"><img src="https://img.shields.io/badge/Создать-bug_report-d9534f?style=for-the-badge&logo=github&logoColor=white" alt="Баг"></a>
+    <a href="https://github.com/sploofer1/SkyMod/issues/new?labels=enhancement"><img src="https://img.shields.io/badge/Предложить-идею-3fbf6f?style=for-the-badge&logo=github&logoColor=white" alt="Идея"></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/История-изменений-8a8f98?style=for-the-badge" alt="Changelog"></a>
+  </p>
 
 <!-- TODO: кнопки для Chrome Web Store (расширения там нет), Telegram-канала и Wiki. Добавьте, когда появятся.
      TODO: если в репозитории появятся .github/ISSUE_TEMPLATE/bug_report.yml и feature_request.yml,
