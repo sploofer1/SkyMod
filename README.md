@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon.png" width="120" alt="SkyMod icon">
+<img src="icon.png" width="260" alt="SkyMod icon">
 
 # SkyMod
 
